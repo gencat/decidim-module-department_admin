@@ -11,6 +11,7 @@ on:
 env:
   RUBY_VERSION: 3.3.4
   NODE_VERSION: 22.23.4
+  CHROME_VERSION: 151.0.7922.108
 
 jobs:
   test-report:
@@ -64,6 +65,18 @@ jobs:
 
       - name: Install imagemagcick
         run: sudo apt-get update && sudo apt-get install imagemagick
+
+      - name: Install Chrome ${{ env.CHROME_VERSION }}
+        shell: "bash"
+        run: |
+          sudo apt-get install -y libu2f-udev
+          wget --no-verbose -O /tmp/chrome.deb https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${{ env.CHROME_VERSION }}-1_amd64.deb
+          sudo dpkg -i /tmp/chrome.deb
+          rm /tmp/chrome.deb
+
+      - uses: nanasess/setup-chromedriver@v2
+        with:
+          chromedriver-version: ${{ env.CHROME_VERSION }}
 
       - name: Disable Spring
         run: echo "DISABLE_SPRING=1" >> $GITHUB_ENV
