@@ -150,8 +150,8 @@ module Decidim
           -> { same_department_permission_for?(requested_action, :admin, :unpublish, :assembly, restricted_rsrc: context[:assembly]) },
           -> { same_department_permission_for?(requested_action, :admin, :export, :assembly, restricted_rsrc: context[:assembly]) },
           -> { same_department_permission_for?(requested_action, :admin, :preview, :assembly, restricted_rsrc: context[:assembly]) },
-          # "Duplicate" in the actions menu. The copy controller only enforces `:create, :assembly`, already allowed.
-          -> { permission_for?(requested_action, :admin, :copy, :assembly) },
+          # "Duplicate" in the actions menu. The duplicates controller only enforces `:create, :assembly`, already allowed.
+          -> { same_department_permission_for?(requested_action, :admin, :duplicate, :assembly, restricted_rsrc: context[:assembly]) },
           -> { permission_for?(requested_action, :admin, :import, :assembly) },
           # Assemly Admin: USER ROLES
           -> { permission_for?(requested_action, :admin, :index, :assembly_user_role) },

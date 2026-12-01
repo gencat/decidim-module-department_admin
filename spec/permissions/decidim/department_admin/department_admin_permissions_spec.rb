@@ -43,8 +43,6 @@ module Decidim
             should_allow_action(:admin, :read, :conference_user_role)
             should_allow_action(:admin, :create, :conference)
             should_allow_action(:admin, :read, :conference)
-            should_allow_action(:admin, :soft_delete, :conference)
-            should_allow_action(:admin, :restore, :conference)
             should_allow_action(:admin, :manage_trash, :conference)
             should_allow_action(:admin, :publish, :conference)
             should_allow_action(:admin, :send_diplomas, :conference)
@@ -155,7 +153,7 @@ module Decidim
               should_allow_action_with_ctx(:admin, :update, :share_token, current_participatory_space: process)
               should_allow_action_with_ctx(:admin, :destroy, :share_token, current_participatory_space: process)
               should_allow_action_with_ctx(:admin, :preview, :assembly, assembly:)
-              should_allow_action(:admin, :copy, :assembly)
+              should_allow_action_with_ctx(:admin, :duplicate, :assembly, assembly:)
             end
 
             it "does not allow to share spaces of other departments" do
