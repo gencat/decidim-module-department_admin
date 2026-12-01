@@ -226,6 +226,14 @@ module Decidim
               permission_not_set?(:soft_delete, :process, trashable_deleted_resource: other_process)
               permission_not_set?(:manage_trash, :component, current_participatory_space: other_process)
             end
+
+            it "does not allow to soft delete nor restore components of spaces without department" do
+              other_component = create(:component, :unpublished, participatory_space: other_process)
+              deleted_other_component = create(:component, :unpublished, participatory_space: other_process, deleted_at: Time.current)
+
+              permission_not_set?(:soft_delete, :component, trashable_deleted_resource: other_component)
+              permission_not_set?(:restore, :component, trashable_deleted_resource: deleted_other_component)
+            end
           end
 
           # context "when acction is allowed and context is component" do

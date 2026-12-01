@@ -254,9 +254,11 @@ module Decidim
         resource = context[:trashable_deleted_resource]
         return false unless resource.respond_to?(:deleted?)
 
+        # Components are checked against their space, so a space without department does not grant access.
+        restricted_rsrc = resource.try(:participatory_space) || resource
         allowed_for = lambda do |action|
           if same_department
-            same_department_permission_for?(requested_action, :admin, action, subject, restricted_rsrc: resource)
+            same_department_permission_for?(requested_action, :admin, action, subject, restricted_rsrc:)
           else
             permission_for?(requested_action, :admin, action, subject)
           end
