@@ -3,6 +3,9 @@ Following Semantic Versioning 2.
 
 ## next version:
 
+## Version 0.13.0 (MINOR)
+- Add a "Department" option to the "Filter" dropdown of the participatory processes and assemblies admin lists. Organization admins get all the departments of the organization and department admins only their own ones. The option is hidden when there are no departments available.
+
 ## Version 0.12.0 (MINOR)
 - Upgrade Decidim to v0.31
 - Upgrade Node to 22.23.4
