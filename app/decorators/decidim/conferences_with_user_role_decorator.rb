@@ -15,7 +15,7 @@ module Decidim::ConferencesWithUserRoleDecorator
 
       def conference_ids
         ids = [conference_ids_original]
-        ids << ::Decidim::Conference.with_deleted.pluck(:id) if user&.department_admin?
+        ids << ::Decidim::Conference.with_deleted.where(organization: user.organization).pluck(:id) if user&.department_admin?
         ids.flatten.uniq
       end
     end
