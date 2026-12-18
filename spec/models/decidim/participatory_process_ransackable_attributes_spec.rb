@@ -32,9 +32,9 @@ describe Decidim::ParticipatoryProcess do
       expect(described_class.ransackable_attributes(department_admin)).to include(department_attribute)
     end
 
-    it "is not included for regular users nor visitors" do
-      expect(described_class.ransackable_attributes(user)).not_to include(department_attribute)
-      expect(described_class.ransackable_attributes).not_to include(department_attribute)
+    it "is included for regular users and visitors" do
+      expect(described_class.ransackable_attributes(user)).to include(department_attribute)
+      expect(described_class.ransackable_attributes).to include(department_attribute)
     end
   end
 end

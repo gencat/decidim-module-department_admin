@@ -3,6 +3,11 @@ Following Semantic Versioning 2.
 
 ## next version:
 
+## Version 0.13.1 (PATCH)
+- Fix: Show the "Edit" button to department admins in the front end of processes and assemblies of their department, and of conferences.
+- Fix: Department admins can soft delete, restore and manage the trash of unpublished processes, assemblies and components of their department.
+- Fix: Show the "Share", "Duplicate" and "Preview" actions to department admins in processes and assemblies of their department.
+
 ## Version 0.13.0 (MINOR)
 - Add a "Department" option to the "Filter" dropdown of the participatory processes and assemblies admin lists. Organization admins get all the departments of the organization and department admins only their own ones. The option is hidden when there are no departments available.
 

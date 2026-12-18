@@ -5,7 +5,7 @@ module Decidim
   module DepartmentAdmin
     # see CHANGELOG.md
     def self.version
-      "0.13.0"
+      "0.13.1"
     end
 
     DECIDIM_VER = "~> 0.31.0"
