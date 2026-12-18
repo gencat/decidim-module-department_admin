@@ -14,11 +14,7 @@ module Decidim::ParticipatoryProcesses::UpdateParticipatoryProcessDecorator
 
       def run_before_hooks
         author = form.current_user
-        if author.department_admin?
-          form.decidim_department_admin_department_id = author.departments.first.id
-        elsif form.try(:decidim_department_admin_department_id).blank?
-          form.decidim_department_admin_department_id = resource.decidim_department_admin_department_id
-        end
+        form.decidim_department_admin_department_id = author.departments.first.id if author.department_admin?
       end
     end
   end

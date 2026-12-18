@@ -14,6 +14,7 @@ The module currently only affects the following participatory spaces and admin b
 DepartmentAdmin will only affect users with the "department admin" role. The rest of the users should behave as usual.
 
 Visitors can filter public participatory process and assembly listings by department.
+Organization admins can remove the department assigned to a participatory process.
 
 To create a user with a department admin role, go to admin panel/PARTICIPANTS/Administrators/New Participant. There, select the "Administrador de departament" role, and then the area. Finally Invite the user.
 

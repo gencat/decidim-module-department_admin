@@ -233,5 +233,42 @@ describe "Admin manages participatory processes", :versioning do
         expect(src).to be_blob_url(hero_blob)
       end
     end
+
+    context "when user is a regular admin" do
+      let(:department_admin) { create(:user, :admin, :confirmed, organization:) }
+      let!(:other_department) { create(:department, organization:, name: { en: "Other department" }) }
+
+      before do
+        visit decidim_admin_participatory_processes.edit_participatory_process_path(participatory_process_3)
+      end
+
+      it "removes the assigned department" do
+        select "Select a department", from: :participatory_process_decidim_department_admin_department_id
+        click_on "Update"
+
+        expect(page).to have_admin_callout("successfully")
+        expect(participatory_process_3.reload.department).to be_nil
+        expect(page).to have_select("participatory_process_decidim_department_admin_department_id", selected: "Select a department")
+      end
+
+      it "updates the assigned department" do
+        select "Other department", from: :participatory_process_decidim_department_admin_department_id
+        click_on "Update"
+
+        expect(page).to have_admin_callout("successfully")
+        expect(participatory_process_3.reload.department).to eq(other_department)
+      end
+
+      it "keeps the empty selection if the form is invalid" do
+        other_process = create(:participatory_process, organization:)
+        select "Select a department", from: :participatory_process_decidim_department_admin_department_id
+        fill_in :participatory_process_slug, with: other_process.slug
+        click_on "Update"
+
+        expect(page).to have_admin_callout("problem")
+        expect(page).to have_select("participatory_process_decidim_department_admin_department_id", selected: "Select a department")
+        expect(participatory_process_3.reload.department).to eq(department)
+      end
+    end
   end
 end

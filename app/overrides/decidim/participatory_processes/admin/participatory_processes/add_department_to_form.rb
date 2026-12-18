@@ -21,7 +21,7 @@ Deface::Override.new(
             { include_blank: t("decidim.department_admin.admin.forms.select_a_department"),
               selected: current_user.department_admin? ?
                 current_user.departments.first&.id :
-                current_participatory_process.try(:decidim_department_admin_department_id) },
+                form.object.decidim_department_admin_department_id },
             { disabled: current_user.department_admin? } %>
         </div>
       </div>
