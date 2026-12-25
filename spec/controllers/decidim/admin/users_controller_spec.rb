@@ -115,5 +115,148 @@ module Decidim::Admin
         end
       end
     end
+
+    describe "POST create" do
+      let!(:department) { create(:department, organization:) }
+      let!(:other_department) { create(:department, organization:) }
+
+      context "when current user is a department_admin" do
+        let!(:current_user) { create(:department_admin, :confirmed, organization:, department:) }
+        let!(:participant) { create(:user, :confirmed, organization:) }
+
+        it "prevents self-escalation to organization admin" do
+          post :create, params: {
+            user: {
+              name: current_user.name,
+              email: current_user.email,
+              role: "admin",
+            },
+          }
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(current_user.reload).not_to be_admin
+          expect(current_user.roles).to include("department_admin")
+          expect(current_user.departments).to eq([department])
+        end
+
+        it "prevents inviting a new user with the admin role" do
+          expect do
+            post :create, params: {
+              user: {
+                name: "Escalated Admin",
+                email: "escalated@example.org",
+                role: "admin",
+              },
+            }
+          end.not_to change(Decidim::User, :count)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+
+        it "prevents promoting an existing user to organization admin" do
+          post :create, params: {
+            user: {
+              name: participant.name,
+              email: participant.email,
+              role: "admin",
+            },
+          }
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(participant.reload).not_to be_admin
+        end
+
+        it "prevents assigning the user_manager role" do
+          post :create, params: {
+            user: {
+              name: participant.name,
+              email: participant.email,
+              role: "user_manager",
+            },
+          }
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(participant.reload.roles).not_to include("user_manager")
+        end
+
+        it "prevents assigning a user to another department" do
+          expect do
+            post :create, params: {
+              user: {
+                name: "Other Dept Admin",
+                email: "other-dept@example.org",
+                role: "department_admin",
+                decidim_department_admin_department_id: other_department.id,
+              },
+            }
+          end.not_to change(Decidim::User, :count)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+
+        it "allows inviting a new department_admin into their own department" do
+          expect do
+            post :create, params: {
+              user: {
+                name: "Colleague",
+                email: "colleague@example.org",
+                role: "department_admin",
+              },
+            }
+          end.to change(Decidim::User, :count).by(1)
+
+          expect(response).to redirect_to(users_path)
+          invited = Decidim::User.find_by(email: "colleague@example.org")
+          expect(invited).not_to be_admin
+          expect(invited.roles).to eq(["department_admin"])
+          expect(invited.departments).to eq([department])
+        end
+
+        it "only exposes the department_admin role and own departments on new" do
+          get :new
+
+          expect(response).to have_http_status(:ok)
+          form = assigns(:form)
+          expect(form.available_roles_for_select.map(&:last)).to eq(["department_admin"])
+          expect(form.available_departments_for_select.map(&:last)).to eq([department.id])
+        end
+      end
+
+      context "when current user is an organization admin" do
+        let(:other_organization) { create(:organization) }
+        let!(:other_org_department) { create(:department, organization: other_organization) }
+
+        it "prevents assigning a department from another organization" do
+          expect do
+            post :create, params: {
+              user: {
+                name: "Cross Org Admin",
+                email: "cross-org@example.org",
+                role: "department_admin",
+                decidim_department_admin_department_id: other_org_department.id,
+              },
+            }
+          end.not_to change(Decidim::User, :count)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+
+        it "allows inviting an organization admin without attaching a department" do
+          post :create, params: {
+            user: {
+              name: "New Org Admin",
+              email: "new-admin@example.org",
+              role: "admin",
+              decidim_department_admin_department_id: department.id,
+            },
+          }
+
+          expect(response).to redirect_to(users_path)
+          invited = Decidim::User.find_by(email: "new-admin@example.org")
+          expect(invited).to be_admin
+          expect(invited.departments).to be_empty
+        end
+      end
+    end
   end
 end
